@@ -705,6 +705,24 @@ dialog {
   background: linear-gradient(90deg, rgba(17, 43, 27, .91), rgba(20, 48, 31, .68) 48%, rgba(21, 45, 30, .12));
 }
 
+.store-hero-credit {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 1;
+  padding: 4px 7px;
+  border-radius: 5px;
+  color: rgba(255, 255, 255, .76);
+  font-size: 8px;
+  text-decoration: none;
+  background: rgba(18, 38, 25, .38);
+}
+
+.store-hero-credit:hover {
+  color: #fff;
+  background: rgba(18, 38, 25, .66);
+}
+
 .store-hero-content {
   width: min(470px, 72%);
 }

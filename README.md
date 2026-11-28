@@ -101,8 +101,11 @@ erDiagram
     ├── styles.css                  # Tampilan responsif
     ├── theme.css                   # Tema visual beranda dan komponen
     └── assets/
-        └── hardware-store.jpg      # Foto toko dan perkakas
+        ├── hardware-store.jpg      # Foto lama, tidak lagi dipakai sebagai latar
+        └── cement-storage.jpg      # Foto tumpukan semen untuk Ringkasan dan login
 ```
+
+Foto tumpukan semen pada hero dikreditkan kepada [Oussama zrafi di Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Stockage_de_ciments.JPG), berlisensi [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
 ## Teknologi
 
