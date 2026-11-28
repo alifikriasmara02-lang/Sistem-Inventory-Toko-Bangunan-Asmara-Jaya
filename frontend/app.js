@@ -218,11 +218,13 @@ function drawProducts() {
 function drawActivities() {
   if (!state.movements.length) { el('#activity-list').innerHTML = '<div class="activity-empty">Belum ada aktivitas stok.</div>'; return; }
   el('#activity-list').innerHTML = state.movements.map((item) => {
-    const inbound = item.movement_type === 'in';
+    const delta = Number(item.movement_type === 'adjustment' ? item.quantity : item.movement_type === 'in' ? item.quantity : -item.quantity);
+    const inbound = delta > 0;
     const name = displayProductName(item.products?.name || 'Barang');
     const movementNote = item.notes || (item.movement_type === 'in' ? 'Stok awal' : '');
     const when = movementNote ? `${movementNote} · ${stamp.format(new Date(item.created_at))}` : stamp.format(new Date(item.created_at));
-    return `<article class="activity-item"><span class="activity-icon ${inbound ? 'green' : 'orange'}"><i data-lucide="${inbound ? 'arrow-down-to-line' : 'arrow-up-from-line'}"></i></span><div class="activity-copy"><b title="${safe(name)}">${safe(name)}</b><span title="${safe(when)}">${safe(when)}</span></div><span class="qty ${inbound ? 'in' : 'out'}">${inbound ? '+' : '-'}${number.format(item.quantity)}</span></article>`;
+    const quantity = `${delta < 0 ? '-' : '+'}${number.format(Math.abs(delta))}`;
+    return `<article class="activity-item"><span class="activity-icon ${inbound ? 'green' : 'orange'}"><i data-lucide="${inbound ? 'arrow-down-to-line' : 'arrow-up-from-line'}"></i></span><div class="activity-copy"><b title="${safe(name)}">${safe(name)}</b><span title="${safe(when)}">${safe(when)}</span></div><span class="qty ${inbound ? 'in' : 'out'}">${quantity}</span></article>`;
   }).join('');
 }
 
