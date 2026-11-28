@@ -92,7 +92,9 @@ function safe(value) {
 }
 
 function displayProductName(value) {
-  return String(value || '').replace(/\bsemen\s+portland\b/gi, 'Semen Portland');
+  return String(value || '')
+    .replace(/\bsemen\s+portland\b/gi, 'Semen Portland')
+    .replace(/\bpenggaris\s+siku\b/gi, 'Penggaris Siku');
 }
 
 async function load() {
@@ -238,7 +240,7 @@ function drawSelects() {
   el('#product-category').innerHTML = `<option value="">${categoryPlaceholder}</option>${categories}`;
   el('#product-category').disabled = state.categories.length === 0;
   el('#product-supplier').innerHTML = `<option value="">${supplierPlaceholder}</option>${state.suppliers.map((item) => `<option value="${safe(item.id)}">${safe(item.name)}</option>`).join('')}`;
-  el('#movement-product').innerHTML = state.products.map((item) => `<option value="${safe(item.id)}">${safe(item.name)} · ${number.format(item.stock_quantity)} ${safe(item.unit)}</option>`).join('');
+  el('#movement-product').innerHTML = state.products.map((item) => `<option value="${safe(item.id)}">${safe(displayProductName(item.name))} · ${number.format(item.stock_quantity)} ${safe(item.unit)}</option>`).join('');
 }
 
 function setView(view) {
