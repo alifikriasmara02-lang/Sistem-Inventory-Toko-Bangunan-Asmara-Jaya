@@ -91,6 +91,10 @@ function safe(value) {
   return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 }
 
+function displayProductName(value) {
+  return String(value || '').replace(/\bsemen\s+portland\b/gi, 'Semen Portland');
+}
+
 async function load() {
   el('#loading').hidden = false;
   el('#content').hidden = true;
@@ -205,7 +209,8 @@ function drawProducts() {
     const empty = item.stock_quantity === 0;
     const low = !empty && item.stock_quantity <= item.minimum_stock;
     const status = empty ? ['empty', 'Habis'] : low ? ['low', 'Stok rendah'] : ['normal', 'Tersedia'];
-    return `<tr><td><div class="product"><span class="product-icon"><i data-lucide="package"></i></span><span class="product-name"><b title="${safe(item.name)}">${safe(item.name)}</b><small>${safe(item.sku)}</small></span></div></td><td class="category">${safe(item.categories?.name || 'Tanpa kategori')}</td><td class="price">${money.format(item.price)}</td><td class="stock ${low || empty ? 'low' : ''}">${number.format(item.stock_quantity)} ${safe(item.unit)}</td><td><span class="pill ${status[0]}">${status[1]}</span></td><td><button class="row-action" data-move="${safe(item.id)}" title="Catat mutasi"><i data-lucide="arrow-left-right"></i></button></td></tr>`;
+    const name = displayProductName(item.name);
+    return `<tr><td><div class="product"><span class="product-icon"><i data-lucide="package"></i></span><span class="product-name"><b title="${safe(name)}">${safe(name)}</b><small>${safe(item.sku)}</small></span></div></td><td class="category">${safe(item.categories?.name || 'Tanpa kategori')}</td><td class="price">${money.format(item.price)}</td><td class="stock ${low || empty ? 'low' : ''}">${number.format(item.stock_quantity)} ${safe(item.unit)}</td><td><span class="pill ${status[0]}">${status[1]}</span></td><td><button class="row-action" data-move="${safe(item.id)}" title="Catat mutasi"><i data-lucide="arrow-left-right"></i></button></td></tr>`;
   }).join('');
   el('#empty').hidden = items.length > 0;
 }
@@ -214,8 +219,9 @@ function drawActivities() {
   if (!state.movements.length) { el('#activity-list').innerHTML = '<div class="activity-empty">Belum ada aktivitas stok.</div>'; return; }
   el('#activity-list').innerHTML = state.movements.map((item) => {
     const inbound = item.movement_type === 'in';
-    const name = item.products?.name || 'Barang';
-    const when = item.notes ? `${item.notes} · ${stamp.format(new Date(item.created_at))}` : stamp.format(new Date(item.created_at));
+    const name = displayProductName(item.products?.name || 'Barang');
+    const movementNote = item.notes || (item.movement_type === 'in' ? 'Stok awal' : '');
+    const when = movementNote ? `${movementNote} · ${stamp.format(new Date(item.created_at))}` : stamp.format(new Date(item.created_at));
     return `<article class="activity-item"><span class="activity-icon ${inbound ? 'green' : 'orange'}"><i data-lucide="${inbound ? 'arrow-down-to-line' : 'arrow-up-from-line'}"></i></span><div class="activity-copy"><b title="${safe(name)}">${safe(name)}</b><span title="${safe(when)}">${safe(when)}</span></div><span class="qty ${inbound ? 'in' : 'out'}">${inbound ? '+' : '-'}${number.format(item.quantity)}</span></article>`;
   }).join('');
 }
@@ -245,7 +251,9 @@ function setView(view) {
   el('.store-hero').hidden = view !== 'overview';
   el('#stats').hidden = view !== 'overview';
   el('#inventory').style.display = view === 'movements' ? 'none' : '';
-  el('#activity').style.display = view === 'products' ? 'none' : '';
+  el('#activity').style.display = view === 'products' ? 'none' : view === 'movements' ? 'block' : '';
+  el('.inventory .link-button').hidden = view === 'products';
+  el('.columns').classList.toggle('activity-full-width', view === 'movements');
   document.querySelectorAll('[data-view]').forEach((button) => button.classList.toggle('active', button.dataset.view === view));
 }
 
